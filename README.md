@@ -12,17 +12,25 @@ npx skills add senna-lang/quint-workflow-skills --skill '*'
 
 Select your agent when prompted. For manual installation, clone this repository and copy or symlink each directory under `skills/` into your agent's configured skill directory. Keep the five directories together so relative links and the MBT planning reference resolve. Use [`quint-toolchain`](skills/quint-toolchain/SKILL.md) to resolve the official skills, CLI and checker your task needs. The full Kit is optional.
 
-## Choose a workflow
+## Skill workflow
 
-| Task | Skill |
-| --- | --- |
-| Add verification for a new behavior | [`quint-add-verification`](skills/quint-add-verification/SKILL.md) |
-| Decide what is worth checking and how | [`quint-preflight`](skills/quint-preflight/SKILL.md) |
-| Resolve tool and upstream skill dependencies | [`quint-toolchain`](skills/quint-toolchain/SKILL.md) |
-| Reconcile the spec and replay with changed code | [`quint-maintain`](skills/quint-maintain/SKILL.md) |
-| Run agreed checks in CI | [`quint-ci`](skills/quint-ci/SKILL.md) |
+Start with `quint-add-verification` for a new behavior. The solid arrows show the end-to-end path; the dashed arrows show supporting or follow-on tasks.
 
-To start, ask your agent to use `quint-add-verification` for a named behavior. Review the actual `.qnt` in your project's formal spec directory (`quint-specs/` if it does not have one). Model checking tests the specification; **model-based testing (MBT) checks the implementation against model-generated traces**. An end-to-end check requires both, regardless of implementation language. For routine reruns, use the project's local command rather than an agent.
+```mermaid
+flowchart TD
+    Add["quint-add-verification<br/>Start with one behavior"] --> Plan["quint-preflight<br/>Choose what to check and plan the replay"]
+    Plan -. "Resolve dependencies" .-> Tools["quint-toolchain<br/>Find the CLI, checker, and upstream skills"]
+    Plan --> Spec["Write or update the .qnt spec<br/>Review it with a maintainer"]
+    Spec --> Verify["Model checking<br/>Check agreed properties of the spec"]
+    Verify --> Replay["Model-based testing (MBT)<br/>Replay model-generated traces against real code"]
+    Replay --> Check["Project-local command<br/>Rerun the agreed checks without an agent"]
+    Check -. "When covered code changes" .-> Maintain["quint-maintain<br/>Restore alignment and rerun affected checks"]
+    Check -. "When wiring checks into CI" .-> CI["quint-ci<br/>Run the local checks in CI"]
+```
+
+Skill instructions: [`quint-add-verification`](skills/quint-add-verification/SKILL.md) · [`quint-preflight`](skills/quint-preflight/SKILL.md) · [`quint-toolchain`](skills/quint-toolchain/SKILL.md) · [`quint-maintain`](skills/quint-maintain/SKILL.md) · [`quint-ci`](skills/quint-ci/SKILL.md).
+
+Keep the reviewed `.qnt` in your project's formal spec directory (`quint-specs/` if it does not have one). A passing model check does not establish that the implementation conforms; report the model check and the real-code replay separately.
 
 ## Try a small example
 
