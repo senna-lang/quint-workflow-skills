@@ -32,7 +32,9 @@ Skill instructions: [`quint-add-verification`](skills/quint-add-verification/SKI
 
 Keep the reviewed `.qnt` in your project's formal spec directory (`quint-specs/` if it does not have one). A passing model check does not establish that the implementation conforms; report the model check and the real-code replay separately.
 
-## Try a small example
+## Try the examples
+
+### Replay a model-generated trace
 
 With Quint 0.34.0, a compatible Java runtime (JDK 21+), `curl`, and Go on `PATH`, run:
 
@@ -41,5 +43,15 @@ sh examples/counter/check.sh
 ```
 
 The script checks a pinned upstream [counter specification](https://github.com/quint-co/quint/blob/521099a171a920afa0e6632c5b634afef186944c/quint/testFixture/apalache/tlcCounter.qnt) with TLC and replays its generated traces against the local Go implementation. It needs neither the full Kit nor a Rust toolchain. Go is used for the example, not required by the workflow. The sample only covers the finite counter instance and the executed traces.
+
+### Turn a counterexample into a regression test
+
+The [TTL example](examples/ttl-regression/) finds a hit at the exact expiry tick in Quint, then translates the boundary to the Go cache's 30-minute TTL. The same regression test fails against the old implementation and passes against the fix.
+
+With Quint 0.34.0, Go, and `patch` on `PATH`, run:
+
+```sh
+sh examples/ttl-regression/check.sh
+```
 
 [MIT license](LICENSE) for the contents of this repository. Upstream tools and the upstream example retain their own licenses.

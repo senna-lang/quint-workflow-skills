@@ -1,0 +1,11 @@
+--- cache.go
++++ cache.go
+@@ -18,7 +18,7 @@
+ }
+ 
+ func (c *cache) get() (string, bool) {
+-	if !c.hasValue || !c.now().Before(c.expiresAt) {
++	if !c.hasValue || c.now().After(c.expiresAt) {
+ 		return "", false
+ 	}
+ 	return c.value, true
