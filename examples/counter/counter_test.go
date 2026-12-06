@@ -19,12 +19,11 @@ type traceState struct {
 }
 
 func TestReplay(t *testing.T) {
-	dir, pattern := ".", "trace_*.itf.json"
-	kitDir := os.Getenv("QUINT_MBT_KIT_TRACES")
-	if kitDir != "" {
-		dir, pattern = kitDir, "*.itf.json"
+	dir := os.Getenv("QUINT_MBT_KIT_TRACES")
+	if dir == "" {
+		t.Fatal("QUINT_MBT_KIT_TRACES is unset or empty; run sh examples/counter/check.sh --mbt-kit from the repository root")
 	}
-	paths, err := fs.Glob(os.DirFS(dir), pattern)
+	paths, err := fs.Glob(os.DirFS(dir), "*.itf.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -32,7 +31,6 @@ func TestReplay(t *testing.T) {
 		t.Fatal("Quint generated no ITF traces")
 	}
 
-	reachedCap := false
 	for _, path := range paths {
 		t.Run(path, func(t *testing.T) {
 			data, err := os.ReadFile(filepath.Join(dir, path))
@@ -76,20 +74,10 @@ func TestReplay(t *testing.T) {
 					replayMismatch(t, path, "replay state %d (%s): counter = %d, want %d",
 						i, state.Action, c.value, state.want)
 				}
-				if state.want == 3 {
-					reachedCap = true
-				}
 			}
 		})
 	}
-	if kitDir != "" {
-		t.Logf("replayed %d traces", len(paths))
-		return
-	}
-	if !reachedCap {
-		t.Fatal("no replay reached counter=3")
-	}
-	t.Logf("replayed %d traces; reached counter=3", len(paths))
+	t.Logf("replayed %d traces", len(paths))
 }
 
 func replayMismatch(t *testing.T, name, format string, args ...interface{}) {

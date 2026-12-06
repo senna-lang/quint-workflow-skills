@@ -1,12 +1,14 @@
 ---
 name: quint-preflight
 description: >-
-  Select a verification target and decide how to check it before using Quint. Use before starting a new Quint model, choosing what to verify with Quint, or designing model-based tests (MBT) against real code. Existing-spec syntax and routine reruns go directly to the official Quint skills.
+  Select a Quint verification target and method, or plan or run Quint model-based testing (MBT), including reruns. Use the official Quint skills directly for model-only syntax and check reruns.
 ---
 
 # Quint preflight
 
 Decide what is worth checking, what result would answer the question, and how to connect it to real code. Leave Quint syntax, model construction, and checker operation to the official skills.
+
+For a routine MBT rerun with a recorded scope, load [the MBT runner procedure](references/mbt.md#run-mbt-through-quint-mbt-kit) and [quint-toolchain](../quint-toolchain/SKILL.md), then run the pinned corpus through quint-mbt-kit. Reuse the recorded oracle, adapter, and coverage goals instead of selecting a new target.
 
 ## 1. Select one promise
 
@@ -43,4 +45,4 @@ When called from `quint-add-verification`, return the scope and toolchain findin
   - **Source code is the starting point** → `guidelines/from-code.md`. Pass the relevant entry points and tests. For other inputs, use the official skill's “Pick the flow” table.
   - If requirements and code conflict and the intended behavior is unclear, confirm which source governs before modeling. Keep the official type-sketch approval before writing transition logic; consult `quint-lang` for syntax and CLI mechanics.
 - Checking properties of a runnable spec: use `quint-verification` for the agreed property and method. A model counterexample is a candidate implementation bug until reproduced against real code.
-- MBT: apply [the replay plan and runner selection](references/mbt.md#choose-a-replay-runner). Keep the project's adapter and oracle whether traces come from Quint directly or through quint-mbt-kit. A passing model check is not a passing replay.
+- MBT: use [the MBT plan and quint-mbt-kit runner](references/mbt.md#run-mbt-through-quint-mbt-kit). Keep the project's native adapter and oracle. A passing model check is not a passing replay.

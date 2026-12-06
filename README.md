@@ -1,6 +1,6 @@
 # Quint Workflow Skills
 
-Unofficial agent skills for taking [Quint](https://quint.sh/) verification from a human-reviewed executable specification to tests against the real implementation. They use the official Quint CLI and can optionally run the replay through [quint-mbt-kit](https://github.com/senna-lang/quint-mbt-kit). The MBT runner and the official Quint LLM Kit are separate tools.
+Unofficial agent skills for taking [Quint](https://quint.sh/) verification from a human-reviewed executable specification to tests against the real implementation. Use the official Quint tools for model checks and [quint-mbt-kit](https://github.com/senna-lang/quint-mbt-kit) for model-based tests (MBT) against real code. The MBT runner is separate from the official Quint LLM Kit.
 
 ## Install
 
@@ -10,7 +10,7 @@ Inside the project where you want to use the skills:
 npx skills add senna-lang/quint-workflow-skills --skill '*'
 ```
 
-Select your agent when prompted. For manual installation, clone this repository and copy or symlink each directory under `skills/` into your agent's configured skill directory. Keep the five directories together so relative links and the MBT planning reference resolve. Use [`quint-toolchain`](skills/quint-toolchain/SKILL.md) to resolve the official skills, CLI and checker your task needs. Neither kit is required to install or use the skills.
+Select your agent when prompted. For manual installation, clone this repository and copy or symlink each directory under `skills/` into your agent's configured skill directory. Keep the five directories together so relative links and the MBT planning reference resolve. Use [`quint-toolchain`](skills/quint-toolchain/SKILL.md) to resolve the dependencies for your task. Install the MBT runner only when running MBT; the official Quint LLM Kit is optional.
 
 ## Skill workflow
 
@@ -32,27 +32,19 @@ Skill instructions: [`quint-add-verification`](skills/quint-add-verification/SKI
 
 Keep the reviewed `.qnt` in your project's formal spec directory (`quint-specs/` if it does not have one). A passing model check does not establish that the implementation conforms; report the model check and the real-code replay separately.
 
-For a few fixed regression traces, use Quint and the project's test runner directly. When varied operation sequences, coverage-guided trace selection, or shrinking would help, use [the optional MBT runner](skills/quint-preflight/references/mbt.md#choose-a-replay-runner). The same language-specific test driver still supplies the conformance evidence.
+Run [MBT through quint-mbt-kit](skills/quint-preflight/references/mbt.md#run-mbt-through-quint-mbt-kit), including fixed-seed and saved-regression runs. The project's language-specific driver still compares the real implementation with the model.
 
 ## Try the examples
 
 ### Replay a model-generated trace
 
-On x64 or arm64 macOS or Linux, with Quint 0.34.0, a compatible Java runtime (JDK 21+), `curl`, `tar`, and Go on `PATH`, run:
-
-```sh
-sh examples/counter/check.sh
-```
-
-The script checks a pinned upstream [counter specification](https://github.com/quint-co/quint/blob/521099a171a920afa0e6632c5b634afef186944c/quint/testFixture/apalache/tlcCounter.qnt) with TLC and replays its generated traces against the local Go implementation. It needs neither kit nor a Rust toolchain. Go is used for the example, not required by the workflow. The sample only covers the finite counter instance and the executed traces.
-
-On the same platforms, run only the replay through `quint-mbt-kit` with Node.js 22+, npm, `curl`, `tar`, and Go:
+On x64 or arm64 macOS or Linux, with Node.js 22+, npm, `curl`, `tar`, and Go on `PATH`, run:
 
 ```sh
 sh examples/counter/check.sh --mbt-kit
 ```
 
-This uses the same model and Go driver, pins the npm package and Quint, and skips TLC. See the [counter example](examples/counter/) for what each command covers.
+This pins the npm runner and Quint, generates traces from the pinned counter model, and checks them against Go. Go is used for the example, not required by the workflow. The [counter example](examples/counter/) also documents a standalone TLC smoke check for comparison.
 
 ### Turn a counterexample into a regression test
 
