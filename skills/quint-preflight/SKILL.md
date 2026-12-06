@@ -10,13 +10,17 @@ Decide what is worth checking, what result would answer the question, and how to
 
 For a routine MBT rerun with a recorded scope, load [the MBT runner procedure](references/mbt.md#run-mbt-through-quint-mbt-kit) and [quint-toolchain](../quint-toolchain/SKILL.md), then run the pinned corpus through quint-mbt-kit. Reuse the recorded oracle, adapter, and coverage goals instead of selecting a new target.
 
-## 1. Select one promise
+## 1. Compare candidate promises
 
 If the user named a property, area, or bug, start there. Otherwise compare plausible candidates from the code and existing tests. For each candidate record **promise and its authority** (requirement, public contract, accepted behavior, or unresolved intent), **user harm if broken**, **concrete operation order/input/failure that might break it**, **entry point**, and **what the relevant tests do and do not exercise**. Cite the repo paths; label an inferred test gap as such. Existing code is evidence of behavior, not sole authority for what ought to happen.
 
-Prioritize a consequential promise whose failure is poorly exercised by existing tests, not the easiest thing to model. Among comparably important gaps, prefer the smallest scope that can preserve the failure and a check the team can rerun. If a named target has a poor fit, keep it in view and explain the cheaper or stronger alternative rather than silently substituting another target. If conflicting or missing intent would change the verdict, ask the maintainer one targeted question.
+Rank candidates by the consequences of failure and the gap in existing tests. Among comparably important gaps, prefer the smallest scope that preserves the failure and yields a rerunnable check.
 
-**Exit:** one plain-language promise, its user impact and evidence, and why this target beats the alternatives considered.
+**First proposal:** if several materially distinct candidates are viable, present them together before choosing a target. For each, show the observable failure or user harm, the current test gap, and the likely check with its main cost or limitation. Recommend one and say why, but leave the other viable options visible. Present a single candidate only if it is the only viable one or the user has already selected the target. If a named target is a poor fit, keep it in view alongside the viable alternatives rather than silently substituting one.
+
+If the user asked only for target options, stop at the proposal. Otherwise, ask the maintainer to choose when the alternatives change which promise will be checked and they have not already decided. If conflicting or missing intent would change the verdict, ask one targeted question. Once the target is settled, continue to steps 2 and 3 even for a planning request; keep planning read-only.
+
+**Exit:** one agreed plain-language promise with its user impact and evidence. Keep the remaining candidates outside the chosen scope unless the user asks to cover them.
 
 ## 2. Choose the claim
 

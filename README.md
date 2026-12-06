@@ -14,11 +14,11 @@ Select your agent when prompted. For manual installation, clone this repository 
 
 ## Skill workflow
 
-Start with `quint-add-verification` for a new behavior. The solid arrows show the end-to-end path; the dashed arrows show supporting or follow-on tasks.
+Start with `quint-add-verification` for new verification work. If several behaviors are worth checking, preflight compares them and recommends which to check first. The solid arrows show the end-to-end path; the dashed arrows show supporting or follow-on tasks.
 
 ```mermaid
 flowchart TD
-    Add["quint-add-verification<br/>Start with one behavior"] --> Plan["quint-preflight<br/>Choose what to check and plan the replay"]
+    Add["quint-add-verification<br/>Start verification"] --> Plan["quint-preflight<br/>Compare targets and plan the replay"]
     Plan -. "Resolve dependencies" .-> Tools["quint-toolchain<br/>Find the CLI, checker, and upstream skills"]
     Plan --> Spec["Write or update the .qnt spec<br/>Review it with a maintainer"]
     Spec --> Verify["Model checking<br/>Check agreed properties of the spec"]
