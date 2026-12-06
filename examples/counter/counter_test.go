@@ -2,6 +2,7 @@ package counter
 
 import (
 	"encoding/json"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -14,10 +15,16 @@ type traceState struct {
 	} `json:"counter"`
 	Action string                     `json:"mbt::actionTaken"`
 	Picks  map[string]json.RawMessage `json:"mbt::nondetPicks"`
+	want   int
 }
 
 func TestReplay(t *testing.T) {
-	paths, err := filepath.Glob("trace_*.itf.json")
+	dir, pattern := ".", "trace_*.itf.json"
+	kitDir := os.Getenv("QUINT_MBT_KIT_TRACES")
+	if kitDir != "" {
+		dir, pattern = kitDir, "*.itf.json"
+	}
+	paths, err := fs.Glob(os.DirFS(dir), pattern)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -28,7 +35,7 @@ func TestReplay(t *testing.T) {
 	reachedCap := false
 	for _, path := range paths {
 		t.Run(path, func(t *testing.T) {
-			data, err := os.ReadFile(path)
+			data, err := os.ReadFile(filepath.Join(dir, path))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -42,36 +49,65 @@ func TestReplay(t *testing.T) {
 				t.Fatal("ITF trace contains no states")
 			}
 
-			var c counter
-			for i, state := range trace.States {
-				if state.Picks == nil || len(state.Picks) != 0 {
+			for i := range trace.States {
+				state := &trace.States[i]
+				if len(state.Picks) != 0 || state.Picks == nil {
 					t.Fatalf("state %d: expected empty mbt::nondetPicks", i)
 				}
 				want, err := strconv.Atoi(state.Counter.Value)
 				if err != nil {
 					t.Fatalf("state %d: invalid ITF counter: %v", i, err)
 				}
-				switch {
-				case i == 0 && state.Action == "init":
-					c = newCounter()
-				case i > 0 && state.Action == "step":
-					if !c.step() {
-						t.Fatalf("replay state %d (step): implementation rejected a model step", i)
-					}
-				default:
+				state.want = want
+				if !(i == 0 && state.Action == "init" || i > 0 && state.Action == "step") {
 					t.Fatalf("state %d: unexpected mbt::actionTaken %q", i, state.Action)
 				}
-				if c.value != want {
-					t.Fatalf("replay state %d (%s): counter = %d, want %d", i, state.Action, c.value, want)
+			}
+
+			var c counter
+			for i, state := range trace.States {
+				switch {
+				case i == 0:
+					c = newCounter()
+				case !c.step():
+					replayMismatch(t, path, "replay state %d (step): implementation rejected a model step", i)
 				}
-				if want == 3 {
+				if c.value != state.want {
+					replayMismatch(t, path, "replay state %d (%s): counter = %d, want %d",
+						i, state.Action, c.value, state.want)
+				}
+				if state.want == 3 {
 					reachedCap = true
 				}
 			}
 		})
 	}
+	if kitDir != "" {
+		t.Logf("replayed %d traces", len(paths))
+		return
+	}
 	if !reachedCap {
 		t.Fatal("no replay reached counter=3")
 	}
 	t.Logf("replayed %d traces; reached counter=3", len(paths))
+}
+
+func replayMismatch(t *testing.T, name, format string, args ...interface{}) {
+	t.Helper()
+	t.Errorf(format, args...)
+	if path := os.Getenv("QUINT_MBT_KIT_FAILED"); path != "" {
+		f, err := os.OpenFile(path, os.O_WRONLY|os.O_APPEND|os.O_CREATE, 0600)
+		if err != nil {
+			t.Fatalf("opening failed-trace report: %v", err)
+		}
+		_, err = f.WriteString(name + "\n")
+		closeErr := f.Close()
+		if err != nil {
+			t.Errorf("writing failed-trace report: %v", err)
+		}
+		if closeErr != nil {
+			t.Errorf("closing failed-trace report: %v", closeErr)
+		}
+	}
+	t.FailNow()
 }

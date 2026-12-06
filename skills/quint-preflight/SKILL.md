@@ -43,4 +43,4 @@ When called from `quint-add-verification`, return the scope and toolchain findin
   - **Source code is the starting point** → `guidelines/from-code.md`. Pass the relevant entry points and tests. For other inputs, use the official skill's “Pick the flow” table.
   - If requirements and code conflict and the intended behavior is unclear, confirm which source governs before modeling. Keep the official type-sketch approval before writing transition logic; consult `quint-lang` for syntax and CLI mechanics.
 - Checking properties of a runnable spec: use `quint-verification` for the agreed property and method. A model counterexample is a candidate implementation bug until reproduced against real code.
-- MBT: use the [official MBT guide](https://quint.sh/docs/model-based-testing) for trace generation and the replay plan for adapter/oracle work. A passing model check is not a passing replay.
+- MBT: apply [the replay plan and runner selection](references/mbt.md#choose-a-replay-runner). Keep the project's adapter and oracle whether traces come from Quint directly or through quint-mbt-kit. A passing model check is not a passing replay.

@@ -1,0 +1,12 @@
+{
+  "quint": "0.34.0",
+  "corpora": {
+    "counter": {
+      "spec": "tlcCounter.qnt",
+      "args": ["--backend", "rust", "--n-threads", "1", "--max-samples", "2", "--max-steps", "4"],
+      "seed": "0x1",
+      "traces": 2,
+      "regressions": "regressions"
+    }
+  }
+}

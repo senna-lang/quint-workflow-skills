@@ -1,6 +1,6 @@
 # Quint Workflow Skills
 
-Unofficial agent skills for taking [Quint](https://quint.sh/) verification from a human-reviewed executable specification to tests against the real implementation. They use official Quint tools; they do not replace the Quint LLM Kit or the CLI.
+Unofficial agent skills for taking [Quint](https://quint.sh/) verification from a human-reviewed executable specification to tests against the real implementation. They use the official Quint CLI and can optionally run the replay through [quint-mbt-kit](https://github.com/senna-lang/quint-mbt-kit). The MBT runner and the official Quint LLM Kit are separate tools.
 
 ## Install
 
@@ -10,7 +10,7 @@ Inside the project where you want to use the skills:
 npx skills add senna-lang/quint-workflow-skills --skill '*'
 ```
 
-Select your agent when prompted. For manual installation, clone this repository and copy or symlink each directory under `skills/` into your agent's configured skill directory. Keep the five directories together so relative links and the MBT planning reference resolve. Use [`quint-toolchain`](skills/quint-toolchain/SKILL.md) to resolve the official skills, CLI and checker your task needs. The full Kit is optional.
+Select your agent when prompted. For manual installation, clone this repository and copy or symlink each directory under `skills/` into your agent's configured skill directory. Keep the five directories together so relative links and the MBT planning reference resolve. Use [`quint-toolchain`](skills/quint-toolchain/SKILL.md) to resolve the official skills, CLI and checker your task needs. Neither kit is required to install or use the skills.
 
 ## Skill workflow
 
@@ -32,17 +32,27 @@ Skill instructions: [`quint-add-verification`](skills/quint-add-verification/SKI
 
 Keep the reviewed `.qnt` in your project's formal spec directory (`quint-specs/` if it does not have one). A passing model check does not establish that the implementation conforms; report the model check and the real-code replay separately.
 
+For a few fixed regression traces, use Quint and the project's test runner directly. When varied operation sequences, coverage-guided trace selection, or shrinking would help, use [the optional MBT runner](skills/quint-preflight/references/mbt.md#choose-a-replay-runner). The same language-specific test driver still supplies the conformance evidence.
+
 ## Try the examples
 
 ### Replay a model-generated trace
 
-With Quint 0.34.0, a compatible Java runtime (JDK 21+), `curl`, and Go on `PATH`, run:
+On x64 or arm64 macOS or Linux, with Quint 0.34.0, a compatible Java runtime (JDK 21+), `curl`, `tar`, and Go on `PATH`, run:
 
 ```sh
 sh examples/counter/check.sh
 ```
 
-The script checks a pinned upstream [counter specification](https://github.com/quint-co/quint/blob/521099a171a920afa0e6632c5b634afef186944c/quint/testFixture/apalache/tlcCounter.qnt) with TLC and replays its generated traces against the local Go implementation. It needs neither the full Kit nor a Rust toolchain. Go is used for the example, not required by the workflow. The sample only covers the finite counter instance and the executed traces.
+The script checks a pinned upstream [counter specification](https://github.com/quint-co/quint/blob/521099a171a920afa0e6632c5b634afef186944c/quint/testFixture/apalache/tlcCounter.qnt) with TLC and replays its generated traces against the local Go implementation. It needs neither kit nor a Rust toolchain. Go is used for the example, not required by the workflow. The sample only covers the finite counter instance and the executed traces.
+
+On the same platforms, run only the replay through `quint-mbt-kit` with Node.js 22+, npm, `curl`, `tar`, and Go:
+
+```sh
+sh examples/counter/check.sh --mbt-kit
+```
+
+This uses the same model and Go driver, pins the npm package and Quint, and skips TLC. See the [counter example](examples/counter/) for what each command covers.
 
 ### Turn a counterexample into a regression test
 
