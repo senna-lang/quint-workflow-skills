@@ -31,6 +31,7 @@ func TestReplay(t *testing.T) {
 		t.Fatal("Quint generated no ITF traces")
 	}
 
+	completed := os.Getenv("QUINT_MBT_KIT_COMPLETED")
 	for _, path := range paths {
 		t.Run(path, func(t *testing.T) {
 			data, err := os.ReadFile(filepath.Join(dir, path))
@@ -73,6 +74,21 @@ func TestReplay(t *testing.T) {
 				if c.value != state.want {
 					replayMismatch(t, path, "replay state %d (%s): counter = %d, want %d",
 						i, state.Action, c.value, state.want)
+				}
+			}
+
+			if completed != "" {
+				f, err := os.OpenFile(completed, os.O_WRONLY|os.O_APPEND|os.O_CREATE, 0600)
+				if err != nil {
+					t.Fatalf("opening completed-trace report: %v", err)
+				}
+				_, err = f.WriteString(path + "\n")
+				closeErr := f.Close()
+				if err != nil {
+					t.Errorf("writing completed-trace report: %v", err)
+				}
+				if closeErr != nil {
+					t.Errorf("closing completed-trace report: %v", closeErr)
 				}
 			}
 		})

@@ -32,7 +32,7 @@ Skill instructions: [`quint-add-verification`](skills/quint-add-verification/SKI
 
 Keep the reviewed `.qnt` in your project's formal spec directory (`quint-specs/` if it does not have one). A passing model check does not establish that the implementation conforms; report the model check and the real-code replay separately.
 
-Run [MBT through quint-mbt-kit](skills/quint-preflight/references/mbt.md#run-mbt-through-quint-mbt-kit), including fixed-seed and saved-regression runs. The project's language-specific driver still compares the real implementation with the model.
+Run [MBT through quint-mbt-kit 0.2.0](skills/quint-preflight/references/mbt.md#run-mbt-through-quint-mbt-kit), including fixed-seed and saved-regression runs. The project's language-specific driver still compares the real implementation with the model.
 
 ## Try the examples
 
@@ -44,7 +44,7 @@ On x64 or arm64 macOS or Linux, with Node.js 22+, npm, `curl`, `tar`, and Go on 
 sh examples/counter/check.sh --mbt-kit
 ```
 
-This pins the npm runner and Quint, generates traces from the pinned counter model, and checks them against Go. Go is used for the example, not required by the workflow. The [counter example](examples/counter/) also documents a standalone TLC smoke check for comparison.
+This pins the npm runner and Quint, generates traces from the pinned counter model, and requires the Go driver to confirm it replayed every supplied trace. Go is used for the example, not required by the workflow. The [counter example](examples/counter/) also documents a standalone TLC smoke check for comparison.
 
 ### Turn a counterexample into a regression test
 

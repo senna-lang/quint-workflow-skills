@@ -39,7 +39,7 @@ cp "$src/quint-mbt-kit.json" .
 if [ -d "$src/regressions" ]; then
     cp -R "$src/regressions" .
 fi
-npx --yes quint-mbt-kit@0.1.0 run counter -- "$@" || {
+npx --yes quint-mbt-kit@0.2.0 run counter --require-completion -- "$@" || {
     status=$?
     trap - 0
     printf 'Preserved counter workspace: %s\n' "$work" >&2
